@@ -26,6 +26,15 @@ public class PacienteControlador {
     @ResponseStatus(HttpStatus.CREATED)
     public Paciente crearPaciente(@RequestBody Paciente paciente){
 
+        validarPaciente(paciente);
+
+        if (buscarPorDni(paciente.getDni()) != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Ya existe un paciente con el dni: " + paciente.getDni()
+            );
+        }
+
         pacientes.add(paciente);
         return paciente;
     }
@@ -50,6 +59,41 @@ public class PacienteControlador {
         return menores;
     }
 
+    private Paciente buscarPorDni(Integer dni) {
+    for (Paciente paciente : pacientes) {
+        if (paciente.getDni().equals(dni)) {
+            return paciente;
+        }
+    }
+    return null;
+}
+
+    private void validarPaciente(Paciente paciente) {
+
+    if (paciente == null) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar los datos del paciente");
+    }
+
+    if (paciente.getId() < 1) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id es menor a 1");
+    }
+
+    if (paciente.getDni() < 1) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El DNI es menor a 1");
+    }
+
+    if (paciente.getNombre() == null || paciente.getNombre().isBlank()) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre es obligatorio");
+    }
+
+    if (paciente.getApellido() == null || paciente.getApellido().isBlank()) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El apellido es obligatorio");
+    }
+
+    if (paciente.getFechaNacimiento() == null) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha de nacimiento es obligatoria");
+    }
+}
 
 }
 
